@@ -187,10 +187,13 @@ class PayloadRef:
                 with capture_internal_exceptions():
                     with open(self.path, "rb") as f:
                         self.bytes = f.read()
-            elif self.json is not None:
-                self.bytes = json_dumps(self.json)
-            else:
-                self.bytes = b""
+            
+            # If file read failed or was not attempted, fall back to JSON or empty bytes
+            if self.bytes is None:
+                if self.json is not None:
+                    self.bytes = json_dumps(self.json)
+                else:
+                    self.bytes = b""
         return self.bytes
 
     @property
