@@ -182,11 +182,25 @@ class PayloadRef:
 
     def get_bytes(self):
         # type: (...) -> bytes
+        # The payload may come from raw bytes, a JSON object, or a file path.
+        # If the path points to a missing file we need to avoid returning None
+        # since callers assume they can call ``len()`` on the result.  We also
+        # want to swallow any internal errors so that the SDK doesn’t crash when
+        # serializing envelopes.
         if self.bytes is None:
             if self.path is not None:
+                # Read payload from disk. ``capture_internal_exceptions`` will
+                # log any I/O errors without propagating them so that the SDK
+                # continues functioning even if the file is missing.
                 with capture_internal_exceptions():
                     with open(self.path, "rb") as f:
                         self.bytes = f.read()
+                # If the file couldn't be opened the context manager will have
+                # suppressed the exception and ``self.bytes`` will still be
+                # ``None``.  In that case we fall back to an empty byte string
+                # so that callers can safely call ``len()``.
+                if self.bytes is None:
+                    self.bytes = b""
             elif self.json is not None:
                 self.bytes = json_dumps(self.json)
             else:

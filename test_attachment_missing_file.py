@@ -8,7 +8,9 @@ import sys
 import os
 
 # Add the basecode folder to the path for testing
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "main", "basecode"))
+# (original script assumed a "main/basecode" layout; adjust to actual
+# workspace structure so the local SDK is imported.)
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "basecode"))
 
 import sentry_sdk
 from sentry_sdk.envelope import Envelope, Item, PayloadRef
