@@ -1,0 +1,15 @@
+# Prompt
+
+When trying to attach a file to Sentry events, if the file path doesn't exist, the SDK throws an internal error and crashes instead of handling it gracefully. Something like `TypeError: object of type 'NoneType' has no len()` shows up.
+
+Users expect that if an attachment file is missing, it should just skip that attachment or send empty data, not blow up entirely. The event should still get captured.
+
+Fix the SDK so it handles missing attachment files without crashing.
+
+There's already a test script that reproduces the issue. Run it with:
+
+```bash
+python test_attachment_missing_file.py
+```
+
+Make sure all tests pass after your fix. Also add a README.md explaining what you changed and why.
