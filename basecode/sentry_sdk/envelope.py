@@ -191,6 +191,12 @@ class PayloadRef:
                 self.bytes = json_dumps(self.json)
             else:
                 self.bytes = b""
+
+            # If the file was missing or could not be read, capture_internal_exceptions
+            # will suppress the exception and self.bytes will remain None.
+            # In that case, fall back to an empty payload so callers can safely call len().
+            if self.bytes is None:
+                self.bytes = b""
         return self.bytes
 
     @property
